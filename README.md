@@ -5,6 +5,20 @@
 [![Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
+**What it is:** An interactive dashboard to compare how people in 168 countries rate their own lives, on a
+scale from 0 to 10, from 2011 to 2025, using the official World Happiness Report data.
+
+**How it works:** A web app (Streamlit) reads the official data file exactly as it was published and turns it
+into maps, charts and trends by country, in English and Spanish.
+
+**Status:** finished (reviewed 2026-10-20). Live: [world-happiness-report-dash.streamlit.app](https://world-happiness-report-dash.streamlit.app/)
+
+**How to run:** in `world-happiness-streamlit/`: `pip install -r requirements.txt`, then `streamlit run app.py`.
+
+**Notebook:** private, outside this repo.
+
+**What it demonstrates:** Turning an official spreadsheet into something anyone can explore, without touching the numbers.
+
 Exploratory analytics UI for **national life evaluations** (Cantril ladder, 0–10) and WHR-style drivers: **Plotly** maps, scatter plots, distributions, multi-country **trends**, CSV export, and **EN/ES** UI strings.  
 **Live app:** [world-happiness-report-dash.streamlit.app](https://world-happiness-report-dash.streamlit.app/)  
 **Repository:** [github.com/Guille1799/World-Happiness-Report-Dashboard](https://github.com/Guille1799/World-Happiness-Report-Dashboard)
