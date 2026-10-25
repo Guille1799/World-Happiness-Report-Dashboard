@@ -47,11 +47,7 @@ def test_iso_a3_survives_the_merge():
         "iso_a3_x / iso_a3_y, and the choropleth reads iso_a3"
     )
     assert "iso_a3_x" not in out.columns and "iso_a3_y" not in out.columns
-
-
-def test_every_row_keeps_its_country_code():
-    """Not one NaN. A silent NaN paints a blank country instead of raising."""
-    out = _attach_population_by_year(_panel(), _population())
+    # not one NaN either: a silent NaN paints a blank country instead of raising
     assert out["iso_a3"].notna().all()
     assert set(out["iso_a3"]) == {"ESP", "FIN"}
 
