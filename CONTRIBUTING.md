@@ -15,10 +15,10 @@ Thanks for helping improve this project.
    python -m pytest tests/ -q
    ```
 
-   **Coverage (CI enforces this):** `trend_helpers.py` and `insights.py` must stay at **≥ 95%** line coverage together:
+   **Coverage (CI enforces this):** `app.py`, `trend_helpers.py` and `insights.py` must stay at **≥ 73%** line coverage together (`tests/test_app_smoke.py` runs the whole app on the demo data):
 
    ```bash
-   python -m pytest tests/ -q --cov=trend_helpers --cov=insights --cov-report=term-missing --cov-fail-under=95
+   python -m pytest tests/ -q --cov=trend_helpers --cov=insights --cov=app --cov-report=term-missing --cov-fail-under=73
    ```
 
 4. **Optional — pre-commit** (from the repo root, after `pip install pre-commit`):
@@ -41,6 +41,7 @@ Thanks for helping improve this project.
 
 ## Pull requests
 
+- `main` is protected: every change, including the owner's, goes in through a pull request and is merged only when the `test` check is green.
 - Describe **what** changed and **why** in plain English.
 - Link related issues if any.
 

@@ -9,6 +9,7 @@ with a positive delta printed right beside the word.
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from insights import compute_insights
 
@@ -33,34 +34,23 @@ def _lines(deltas: dict[str, tuple[float, float]], lang: str = "en") -> str:
     )
 
 
-def test_everyone_rose_so_nobody_declined():
-    """+0.60 and +0.10 are both gains. Neither is a decline."""
-    out = _lines({"Finland": (7.0, 7.6), "Spain": (6.0, 6.1)})
-    assert "decline" not in out.lower(), (
+@pytest.mark.parametrize(
+    "lang, decline_word, gain_phrase",
+    [("en", "decline", "smallest **gain**"), ("es", "caída", "menor **subida**")],
+)
+def test_everyone_rose_so_nobody_declined(lang, decline_word, gain_phrase):
+    """+0.60 and +0.10 are both gains. Neither is a decline, and the printed delta is positive."""
+    out = _lines({"Finland": (7.0, 7.6), "Spain": (6.0, 6.1)}, lang)
+    assert decline_word not in out.lower(), (
         f"the smallest gain was announced as a decline: {out!r}"
     )
-    assert "smallest **gain**" in out.lower() or "smallest gain" in out.lower()
+    assert gain_phrase in out.lower()
+    assert "≈ +0.10" in out
 
 
 def test_a_real_fall_is_still_called_a_decline():
-    """The counterweight: dodging the word must not mean never using it."""
+    """The counterweight: dodging the word must not mean never using it. The delta printed is negative."""
     out = _lines({"Finland": (7.0, 7.6), "Spain": (6.0, 5.4)})
     assert "decline" in out.lower()
     assert "smallest" not in out.lower()
-
-
-def test_the_sign_printed_matches_the_word():
-    """A negative delta next to 'gain', or a positive one next to 'decline',
-    is the same bug wearing the other hat."""
-    for deltas in ({"A": (7.0, 7.6), "B": (6.0, 6.1)}, {"A": (7.0, 7.6), "B": (6.0, 5.4)}):
-        out = _lines(deltas)
-        if "decline" in out.lower():
-            assert "≈ -" in out or "≈ −" in out, out
-        else:
-            assert "≈ +" in out, out
-
-
-def test_spanish_says_it_too():
-    out = _lines({"Finland": (7.0, 7.6), "Spain": (6.0, 6.1)}, lang="es")
-    assert "caída" not in out.lower()
-    assert "menor **subida**" in out.lower() or "menor subida" in out.lower()
+    assert "≈ -0.60" in out

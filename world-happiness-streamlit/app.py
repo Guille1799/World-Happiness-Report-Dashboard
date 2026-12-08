@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
@@ -611,6 +612,44 @@ def _safe_polyfit_deg1(x: np.ndarray, y: np.ndarray) -> np.ndarray | None:
     return np.array([slope, intercept])
 
 
+DataProfile = Literal["legacy", "figure21", "demo"]
+
+_PROFILE_LABELS: dict[DataProfile, tuple[dict, str]] = {
+    "legacy": (X_LABELS, WH_SOURCE),
+    "figure21": (FIGURE21_X_LABELS, WH_SOURCE_FIGURE21),
+    "demo": (X_LABELS, WH_SOURCE_DEMO),
+}
+
+
+def pick_data_source(
+    *,
+    explicit: tuple[Path, Literal["legacy", "figure21"]] | None,
+    legacy_path: Path | None,
+    fetch_figure21: Callable[[], Path | None],
+    demo_path: Path | None,
+    force_demo: bool = False,
+) -> tuple[DataProfile, Path] | None:
+    """Which dataset to load, in order of preference; None when there is none.
+
+    ``fetch_figure21`` is a callable because getting the official workbook may
+    mean a download, which should only happen when nothing better is on disk.
+    ``force_demo`` exists so the app can be run end to end without the network
+    and without the bundled official workbook taking precedence.
+    """
+    if force_demo:
+        return ("demo", demo_path) if demo_path is not None else None
+    if explicit is not None:
+        path, kind = explicit
+        return kind, path
+    if legacy_path is not None:
+        return "legacy", legacy_path
+    if (fig := fetch_figure21()) is not None:
+        return "figure21", fig
+    if demo_path is not None:
+        return "demo", demo_path
+    return None
+
+
 def main():
     st.set_page_config(
         page_title="World Happiness Intelligence",
@@ -620,38 +659,14 @@ def main():
     )
     st.session_state.setdefault("lang", "en")
 
-    demo_path = _demo_csv_path()
-    explicit = _resolve_explicit_path()
-    data_profile: Literal["legacy", "figure21", "demo"]
-
-    if explicit is not None:
-        exp_path, kind = explicit
-        if kind == "legacy":
-            df = load_whr_data(str(exp_path))
-            x_labels = X_LABELS
-            wh_source = WH_SOURCE
-            data_profile = "legacy"
-        else:
-            df = load_whr_figure21(str(exp_path))
-            x_labels = FIGURE21_X_LABELS
-            wh_source = WH_SOURCE_FIGURE21
-            data_profile = "figure21"
-    elif (p_legacy := _local_legacy_path()) is not None:
-        df = load_whr_data(str(p_legacy))
-        x_labels = X_LABELS
-        wh_source = WH_SOURCE
-        data_profile = "legacy"
-    elif (p_fig := _ensure_figure21_xlsx()) is not None:
-        df = load_whr_figure21(str(p_fig))
-        x_labels = FIGURE21_X_LABELS
-        wh_source = WH_SOURCE_FIGURE21
-        data_profile = "figure21"
-    elif demo_path is not None:
-        df = load_demo_data(str(demo_path))
-        x_labels = X_LABELS
-        wh_source = WH_SOURCE_DEMO
-        data_profile = "demo"
-    else:
+    source = pick_data_source(
+        explicit=_resolve_explicit_path(),
+        legacy_path=_local_legacy_path(),
+        fetch_figure21=_ensure_figure21_xlsx,
+        demo_path=_demo_csv_path(),
+        force_demo=_truthy_env_or_secret(os.environ.get("WHR_FORCE_DEMO")),
+    )
+    if source is None:
         st.error(
             "No dataset available. Options: (1) Internet access so the app can fetch `WHR26_Data_Figure_2.1.xlsx` into "
             "`data/`, (2) download it manually from the "
@@ -660,6 +675,11 @@ def main():
             "(4) run `python scripts/generate_demo_whr.py` to build `data/demo_whr.csv`."
         )
         st.stop()
+
+    data_profile, data_path = source
+    loader = {"legacy": load_whr_data, "figure21": load_whr_figure21, "demo": load_demo_data}[data_profile]
+    df = loader(str(data_path))
+    x_labels, wh_source = _PROFILE_LABELS[data_profile]
 
     if data_profile == "demo" and not _hide_demo_banner():
         _render_demo_mode_banner()
