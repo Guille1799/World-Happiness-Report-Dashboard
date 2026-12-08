@@ -37,7 +37,7 @@ jobs:
           --cov=insights
           --cov=app
           --cov-report=term-missing
-          --cov-fail-under=70
+          --cov-fail-under=73
 
       - name: Syntax check (main modules)
         run: |

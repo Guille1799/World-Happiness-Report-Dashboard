@@ -162,7 +162,7 @@ High impact, roughly ordered:
 
 | Priority | Idea |
 |----------|------|
-| ✓ | **CI** — GitHub Actions: **Ruff**, pytest + **coverage** (≥ 70% across `app.py`, `trend_helpers` and `insights`, with a smoke test that runs the whole app on the demo data), `py_compile`; `main` only takes pull requests with CI green. |
+| ✓ | **CI** — GitHub Actions: **Ruff**, pytest + **coverage** (≥ 73% across `app.py`, `trend_helpers` and `insights`, with a smoke test that runs the whole app on the demo data), `py_compile`; `main` only takes pull requests with CI green. |
 | ✓ | **Lint** — `ruff` + `pyproject.toml` in `world-happiness-streamlit/`. |
 | ✓ | **Docs** — PNG in `docs/images/`, optional GIF note in README. |
 | ✓ | **pre-commit** — `.pre-commit-config.yaml` (Ruff + pytest when app code changes). |
